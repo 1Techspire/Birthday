@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday Greeting</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    #stage {
+      position: relative;
+      width: 320px;
+      height: 400px;
+    }
+
+    #hint {
+      font-size: 15px;
+      color: #ccc;
+      margin-top: 1.2rem;
+      text-align: center;
+      min-height: 22px;
+      transition: opacity 0.4s;
+    }
+
+    #msg {
+      font-size: 24px;
+      font-weight: 600;
+      color: #f1c40f;
+      text-align: center;
+      margin-top: 1.2rem;
+      opacity: 0;
+      transition: opacity 0.8s;
+      max-width: 320px;
+      line-height: 1.6;
+      text-shadow: 0 0 20px rgba(241,196,15,0.5);
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    #confetti-container {
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage">
+    <svg id="main-svg" width="320" height="400" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="boxClip">
+          <rect x="60" y="180" width="200" height="160" rx="4"/>
+        </clipPath>
+      </defs>
+
+      <!-- BOX BODY -->
+      <g id="box-body">
+        <rect x="60" y="180" width="200" height="160" rx="4" fill="#e74c3c" stroke="#c0392b" stroke-width="1.5"/>
+        <rect x="70" y="190" width="30" height="140" rx="2" fill="white" opacity="0.07"/>
+      </g>
+
+      <!-- BOX LID -->
+      <g id="box-lid">
+        <rect x="50" y="160" width="220" height="30" rx="4" fill="#c0392b" stroke="#96281b" stroke-width="1.5"/>
+        <rect x="50" y="183" width="220" height="8" rx="0" fill="#96281b"/>
+      </g>
+
+      <!-- RIBBON VERTICAL -->
+      <g id="ribbon-v">
+        <rect x="148" y="160" width="24" height="190" rx="2" fill="#f1c40f" stroke="#d4ac0d" stroke-width="0.5"/>
+      </g>
+
+      <!-- RIBBON HORIZONTAL -->
+      <g id="ribbon-h">
+        <rect x="60" y="170" width="200" height="16" rx="2" fill="#f1c40f" stroke="#d4ac0d" stroke-width="0.5"/>
+      </g>
+
+      <!-- BOW -->
+      <g id="bow">
+        <ellipse cx="136" cy="158" rx="22" ry="13" fill="#f39c12" stroke="#d68910" stroke-width="1" transform="rotate(-20 136 158)"/>
+        <ellipse cx="136" cy="158" rx="14" ry="7" fill="#f1c40f" transform="rotate(-20 136 158)"/>
+        <ellipse cx="184" cy="158" rx="22" ry="13" fill="#f39c12" stroke="#d68910" stroke-width="1" transform="rotate(20 184 158)"/>
+        <ellipse cx="184" cy="158" rx="14" ry="7" fill="#f1c40f" transform="rotate(20 184 158)"/>
+        <ellipse cx="160" cy="157" rx="12" ry="9" fill="#e67e22" stroke="#d68910" stroke-width="1"/>
+        <ellipse cx="160" cy="157" rx="7" ry="5" fill="#f39c12"/>
+      </g>
+
+      <!-- CAKE (hidden initially) -->
+      <g id="cake" opacity="0">
+        <!-- bottom tier -->
+        <rect x="100" y="270" width="120" height="50" rx="6" fill="#f8c8a0" stroke="#e8a878" stroke-width="1.5"/>
+        <!-- top tier -->
+        <rect x="118" y="235" width="84" height="40" rx="6" fill="#f9d4b8" stroke="#e8a878" stroke-width="1.5"/>
+        <!-- frosting bottom -->
+        <path d="M100 270 Q115 262 130 270 Q145 278 160 270 Q175 262 190 270 Q205 278 220 270" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <!-- frosting top -->
+        <path d="M118 235 Q128 228 140 235 Q152 242 160 235 Q170 228 180 235 Q190 242 202 235" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <!-- sprinkles -->
+        <rect x="115" y="245" width="5" height="2" rx="1" fill="#e74c3c" transform="rotate(30 115 245)"/>
+        <rect x="145" y="252" width="5" height="2" rx="1" fill="#3498db" transform="rotate(-20 145 252)"/>
+        <rect x="170" y="248" width="5" height="2" rx="1" fill="#2ecc71" transform="rotate(15 170 248)"/>
+        <rect x="130" y="280" width="5" height="2" rx="1" fill="#9b59b6" transform="rotate(-30 130 280)"/>
+        <rect x="165" y="283" width="5" height="2" rx="1" fill="#e74c3c" transform="rotate(45 165 283)"/>
+        <rect x="195" y="278" width="5" height="2" rx="1" fill="#f39c12" transform="rotate(-15 195 278)"/>
+        <!-- candle -->
+        <g id="candle-group">
+          <rect id="candle-body" x="155" y="210" width="10" height="28" rx="2" fill="#e74c3c" stroke="#c0392b" stroke-width="1"/>
+          <rect x="155" y="215" width="10" height="2" rx="0" fill="white" opacity="0.5"/>
+          <rect x="155" y="222" width="10" height="2" rx="0" fill="white" opacity="0.5"/>
+          <rect x="155" y="229" width="10" height="2" rx="0" fill="white" opacity="0.5"/>
+          <line x1="160" y1="210" x2="160" y2="205" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- flame -->
+          <g id="flame">
+            <ellipse cx="160" cy="200" rx="5" ry="8" fill="#f39c12" opacity="0.9"/>
+            <ellipse cx="160" cy="201" rx="3" ry="5" fill="#f1c40f"/>
+            <ellipse cx="160" cy="202" rx="1.5" ry="3" fill="white" opacity="0.7"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Invisible click target: box -->
+      <rect id="box-click" x="40" y="140" width="240" height="220" rx="4" fill="transparent" style="cursor:pointer;"/>
+
+      <!-- Invisible click target: candle -->
+      <rect id="candle-click" x="148" y="195" width="24" height="45" fill="transparent" style="cursor:pointer;"/>
+    </svg>
+
+    <div id="confetti-container"></div>
+  </div>
+
+  <div id="hint">🎁 Click the gift box to open it!</div>
+  <div id="msg">🎂 Happy Birthday!<br>Wishing you a day full of joy and love! 🎉</div>
+
+  <script>
+    const COLORS = ['#e74c3c','#f39c12','#f1c40f','#2ecc71','#3498db','#9b59b6','#e91e63','#00bcd4'];
+    let state = 'closed';
+
+    const boxClick    = document.getElementById('box-click');
+    const candleClick = document.getElementById('candle-click');
+    const bow         = document.getElementById('bow');
+    const ribbonV     = document.getElementById('ribbon-v');
+    const ribbonH     = document.getElementById('ribbon-h');
+    const boxLid      = document.getElementById('box-lid');
+    const cake        = document.getElementById('cake');
+    const flame       = document.getElementById('flame');
+    const hint        = document.getElementById('hint');
+    const msg         = document.getElementById('msg');
+    const confettiEl  = document.getElementById('confetti-container');
+
+    function anim(el, keyframes, duration, easing, fill) {
+      return el.animate(keyframes, { duration, easing: easing || 'ease', fill: fill || 'forwards' });
+    }
+
+    function spawnConfetti() {
+      confettiEl.innerHTML = '';
+      for (let i = 0; i < 50; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.background = COLORS[i % COLORS.length];
+        c.style.left = Math.random() * 100 + '%';
+        c.style.top = '-10px';
+        confettiEl.appendChild(c);
+        const dur = 900 + Math.random() * 700;
+        const dx  = (Math.random() - 0.5) * 220;
+        c.animate([
+          { top: '-10px', transform: `translateX(0) rotate(0deg)`, opacity: 1 },
+          { top: '110%',  transform: `translateX(${dx}px) rotate(${360 + Math.random()*360}deg)`, opacity: 0 }
+        ], { duration: dur, easing: 'ease-in', fill: 'forwards', delay: Math.random() * 400 });
+      }
+    }
+
+    function flameFlicker() {
+      const flicker = setInterval(() => {
+        if (state !== 'open') { clearInterval(flicker); return; }
+        const sx = 0.85 + Math.random() * 0.3;
+        const sy = 0.9  + Math.random() * 0.2;
+        const tx = (Math.random() - 0.5) * 2;
+        flame.style.transform = `translate(${tx}px, 0) scale(${sx}, ${sy})`;
+        flame.style.transformOrigin = '160px 208px';
+      }, 120);
+    }
+
+    boxClick.addEventListener('click', () => {
+      if (state !== 'closed') return;
+      state = 'opening';
+      hint.textContent = '';
+
+      // Bow disappears
+      anim(bow, [
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(1.2) rotate(-5deg)', opacity: 0.8 },
+        { transform: 'scale(0.5) translateY(-60px)', opacity: 0 }
+      ], 700, 'ease-in');
+
+      // Ribbons loosen
+      setTimeout(() => {
+        anim(ribbonV, [{ opacity: 1 }, { transform: 'scaleX(1.5)', opacity: 0.5 }, { opacity: 0 }], 500, 'ease-in');
+        anim(ribbonH, [{ opacity: 1 }, { transform: 'scaleY(1.5)', opacity: 0.5 }, { opacity: 0 }], 500, 'ease-in');
+      }, 300);
+
+      // Lid flies up
+      setTimeout(() => {
+        anim(boxLid, [
+          { transform: 'translateY(0)', opacity: 1 },
+          { transform: 'translateY(-40px) rotateX(-20deg)', opacity: 1 },
+          { transform: 'translateY(-130px) rotateX(-60deg) scale(0.8)', opacity: 0 }
+        ], 600, 'ease-out');
+      }, 500);
+
+      // Cake rises
+      setTimeout(() => {
+        cake.style.opacity = '1';
+        anim(cake, [
+          { transform: 'translateY(80px)', opacity: 0 },
+          { transform: 'translateY(0)',    opacity: 1 }
+        ], 600, 'ease-out');
+        state = 'open';
+        hint.textContent = '🕯️ Click the candle to make a wish!';
+        flameFlicker();
+      }, 900);
+    });
+
+    candleClick.addEventListener('click', () => {
+      if (state !== 'open') return;
+      state = 'wished';
+      hint.textContent = '';
+
+      // Blow out flame
+      anim(flame, [
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(1.8) translateX(8px)', opacity: 0.5 },
+        { transform: 'scale(0)', opacity: 0 }
+      ], 400, 'ease-out');
+
+      setTimeout(() => {
+        spawnConfetti();
+        msg.style.opacity = '1';
+      }, 500);
+    });
+  </script>
+</body>
+</html>
